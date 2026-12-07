@@ -11,6 +11,7 @@ import { InMemoryEventBus } from '../eventBus/InMemoryEventBus'
 import { Log4jsLogger } from '../logger/log4jsLogger'
 import { InMemoryClientEventInteractor } from './client/InMemoryClientEventInteractor'
 import { WebClientEventInteractor } from './client/WebClientEventInteractor'
+import { serverFullyQualifiedDomainName } from './config'
 import { InMemoryServerEventInteractor } from './server/InMemoryServerEventInteractor'
 import { defaultHTTPWebServerPort } from './server/webServerInformation'
 
@@ -23,8 +24,6 @@ export interface EventIntegrationTestSuite {
   serverEventInteractor: ServerEventInteractor
   clientsEventIntegrationTestSuite: ClientEventIntegrationTestSuite[]
 }
-export const serverFullyQualifiedDomainName = '127.0.0.1'
-export const clientQty = 10
 
 export const makeRestClientsEventIntegrationTestSuite = (
   qty: number,

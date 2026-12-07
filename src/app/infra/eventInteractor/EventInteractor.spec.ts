@@ -8,6 +8,7 @@ import { detailedComparisonMessage } from '../../messages'
 import { InMemoryEventBus } from '../eventBus/InMemoryEventBus'
 import { Log4jsLogger, makeLog4jsDefaultConfiguration } from '../logger/log4jsLogger'
 import { InMemoryClientEventInteractor } from './client/InMemoryClientEventInteractor'
+import { clientQty } from './config'
 import { ExpressWebServerInstance } from './server/ExpressWebServerInstance'
 import { InMemoryServerEventInteractor } from './server/InMemoryServerEventInteractor'
 import { WebServerEventInteractor } from './server/WebServerEventInteractor'
@@ -15,7 +16,6 @@ import { defaultHTTPWebServerPort } from './server/webServerInformation'
 import {
   afterFunction,
   beforeFunction,
-  clientQty,
   type EventIntegrationTestSuite,
   makeInMemoryClientsEventIntegrationTestSuite,
   makeRestClientsEventIntegrationTestSuite,

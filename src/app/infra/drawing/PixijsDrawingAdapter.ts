@@ -1,4 +1,4 @@
-import { type Application, Sprite } from 'pixi.js'
+import { type Application, Assets, Sprite } from 'pixi.js'
 import type { Dimension } from '../../core/ecs/components/Dimensional'
 import type { Physical, Position } from '../../core/ecs/components/Physical'
 import type { Logger } from '../../core/port/Logger'
@@ -20,6 +20,21 @@ export class PixijsDrawingAdapter extends PixiApplicationCommon implements Drawi
     this.applicationInstance = applicationInstance
     this.shapeAssets = shapeAssets
     this.logger = logger
+  }
+
+  async start(): Promise<void> {
+    await this.applicationInstance.init()
+    const urls = Array.from(this.shapeAssets.values()).map((url) => url.toString())
+    await Assets.load(urls)
+
+    const resizePixiCanvas = () =>
+      this.changeResolution({
+        x: window.innerWidth,
+        y: window.innerHeight,
+      })
+    window.addEventListener('resize', resizePixiCanvas)
+    this.addingViewToDom(document.body)
+    resizePixiCanvas()
   }
 
   public refreshEntity(physicalComponent: Physical): Promise<void> {
@@ -53,8 +68,8 @@ export class PixijsDrawingAdapter extends PixiApplicationCommon implements Drawi
   }
 
   public changeResolution(resolution: Dimension): void {
-    this.updatePixiEntities()
     this.resizePixiAppRenderer(this.conserveAspectRatio(resolution))
+    this.updatePixiEntities()
   }
 
   public retrieveResolution(): Dimension {
@@ -74,8 +89,8 @@ export class PixijsDrawingAdapter extends PixiApplicationCommon implements Drawi
     throw new Error(entityIdMissingOnPixiEntities(entityId))
   }
 
-  public addingViewToDom(htmlElement: HTMLElement): void {
-    htmlElement.appendChild(this.applicationInstance.view)
+  private addingViewToDom(htmlElement: HTMLElement): void {
+    htmlElement.appendChild(this.applicationInstance.canvas)
   }
 
   private conserveAspectRatio(resolution: Dimension) {

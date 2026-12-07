@@ -6,13 +6,15 @@ import { PixijsControllerAdapter } from '../../app/infra/controller/PixijsContro
 import { PixijsDrawingAdapter } from '../../app/infra/drawing/PixijsDrawingAdapter'
 import { ProductionEventBus } from '../../app/infra/eventBus/ProductionEventBus'
 import { WebClientEventInteractor } from '../../app/infra/eventInteractor/client/WebClientEventInteractor'
+import { serverFullyQualifiedDomainName } from '../../app/infra/eventInteractor/config'
 import { defaultHTTPWebServerPort } from '../../app/infra/eventInteractor/server/webServerInformation'
-import { serverFullyQualifiedDomainName } from '../../app/infra/eventInteractor/test'
 import { ProductionClientGameAdapters } from '../../app/infra/game/client/ProductionClientGameAdapters'
 import { ConsoleLogger } from '../../app/infra/logger/consoleLogger'
 import { shapeAssets } from './shapeAssets'
 
-const loadClient = (playerId: string): WebClientEventInteractor => {
+const loadClient = (
+  playerId: string,
+): { eventInteractor: WebClientEventInteractor; drawingAdapter: PixijsDrawingAdapter } => {
   const productionClientEventBus = new ProductionEventBus(new ConsoleLogger('eventBus'))
   const pixiApplication = new Application()
   const controllerAdapter = new PixijsControllerAdapter(productionClientEventBus, pixiApplication)
@@ -28,11 +30,7 @@ const loadClient = (playerId: string): WebClientEventInteractor => {
     eventBus: productionClientEventBus,
     logger: new ConsoleLogger('webClientEventInteractor'),
   })
-  const resizePixiCanvas = () =>
-    productionClientDrawingAdapter.changeResolution({ x: window.innerWidth, y: window.innerHeight })
-  window.addEventListener('resize', resizePixiCanvas)
-  productionClientDrawingAdapter.addingViewToDom(document.body)
-  resizePixiCanvas()
+
   productionClientEventBus.setGameSystem(
     new ClientGameSystem(
       new ProductionClientGameAdapters(
@@ -43,13 +41,15 @@ const loadClient = (playerId: string): WebClientEventInteractor => {
       ),
     ),
   )
-  return productionClientEventInteractor
+  return {
+    eventInteractor: productionClientEventInteractor,
+    drawingAdapter: productionClientDrawingAdapter,
+  }
 }
 const playerId = uuid()
-const eventInteractor = loadClient(playerId)
-eventInteractor
+const { drawingAdapter, eventInteractor } = loadClient(playerId)
+
+drawingAdapter
   .start()
+  .then(() => eventInteractor.start())
   .then(() => eventInteractor.sendEventToClient(createPlayerEvent))
-  .catch((error) => {
-    throw error
-  })
