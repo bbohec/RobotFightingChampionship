@@ -35,19 +35,19 @@ export class Log4jsLogger implements Logger {
     configure(configuration)
   }
 
-  info(message?: any, ...optionalParams: any[]): void {
+  info(message?: unknown, ...optionalParams: unknown[]): void {
     getLogger(this.loggerName).info(message, ...optionalParams)
   }
 
-  warn(message?: any, ...optionalParams: any[]): void {
+  warn(message?: unknown, ...optionalParams: unknown[]): void {
     getLogger(this.loggerName).warn(message, ...optionalParams)
   }
 
-  debug(message?: any, ...optionalParams: any[]): void {
+  debug(message?: unknown, ...optionalParams: unknown[]): void {
     getLogger(this.loggerName).debug(message, ...optionalParams)
   }
 
-  error(message?: any, ...optionalParams: any[]): void {
+  error(message?: unknown, ...optionalParams: unknown[]): void {
     getLogger(this.loggerName).error(message, ...optionalParams)
   }
 }

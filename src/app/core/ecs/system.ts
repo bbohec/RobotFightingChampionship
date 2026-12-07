@@ -63,7 +63,7 @@ export abstract class GameEventHandler {
     return entities
   }
 
-  action(_entityType: EntityType, _action: any, _entityRefences: any): string | undefined {
+  action(_entityType: EntityType, _action: unknown, _entityRefences: unknown): string | undefined {
     throw new Error('Method not implemented.')
   }
 
@@ -84,8 +84,7 @@ export abstract class GameEventHandler {
   }
 
   allEntities(event: GameEvent) {
-    const union = (...sets: string[][]) =>
-      sets.reduce((combined, list) => [...combined, ...list], [])
+    const union = (...sets: string[][]) => sets.reduce((acc, list) => acc.concat(list), [])
     return union(...event.entityRefences.values())
   }
 }

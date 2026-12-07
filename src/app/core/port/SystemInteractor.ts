@@ -1,5 +1,6 @@
 import type { System } from '../ecs/system'
 
+// biome-ignore lint/complexity/noBannedTypes: No other available option working
 export type AbstractSystem<System> = Function & { prototype: System }
 export type SystemType<System> = AbstractSystem<System> | { new (...args: unknown[]): System }
 

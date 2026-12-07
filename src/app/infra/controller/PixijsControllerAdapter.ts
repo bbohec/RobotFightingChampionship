@@ -4,7 +4,6 @@ import { type Position, position } from '../../core/ecs/components/Physical'
 import { updatePointerPosition } from '../../core/events/updatePointerPosition/updatePointerPosition'
 import type { ControllerPort } from '../../core/port/ControllerPort'
 import type { EventBus } from '../../core/port/EventBus'
-import type { Logger } from '../../core/port/Logger'
 import { PixiApplicationCommon } from '../pixi/PixiApplicationCommon'
 import { PixiEvent } from '../pixi/PixiEvent'
 
@@ -14,11 +13,10 @@ export interface ScaleRatio {
 }
 
 export class PixijsControllerAdapter extends PixiApplicationCommon implements ControllerPort {
-  constructor(eventBus: EventBus, applicationInstance: Application, logger: Logger) {
+  constructor(eventBus: EventBus, applicationInstance: Application) {
     super()
     this.applicationInstance = applicationInstance
     this.eventBus = eventBus
-    this.logger = logger
   }
 
   activate(pointerId: string): Promise<void> {
@@ -63,5 +61,4 @@ export class PixijsControllerAdapter extends PixiApplicationCommon implements Co
 
   private eventBus: EventBus
   private applicationInstance: Application
-  private logger: Logger
 }

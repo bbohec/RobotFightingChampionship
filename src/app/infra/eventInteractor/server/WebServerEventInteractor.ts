@@ -1,7 +1,6 @@
-import { Express, json, urlencoded } from 'express'
-import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'http'
-import { Server } from 'https'
-import type { AddressInfo } from 'net'
+import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { json, urlencoded } from 'express'
 import { v1 as uuid } from 'uuid'
 import { EntityType } from '../../../core/ecs/components/EntityReference'
 import type { EventBus } from '../../../core/port/EventBus'
@@ -41,7 +40,7 @@ export class WebServerEventInteractor implements ServerEventInteractor {
     this.logger.info(`Stopping ${this.constructor.name} ...`)
     return Promise.all(
       [...this.registeredSSEClientResponses.entries()].map(
-        ([clientId, registeredSSEClientResponse]) =>
+        ([_clientId, registeredSSEClientResponse]) =>
           this.sendMessageToSSEClientResponse(
             registeredSSEClientResponse,
             closeMessage(uuid(), this.sseRetryIntervalMilliseconds),
@@ -55,7 +54,7 @@ export class WebServerEventInteractor implements ServerEventInteractor {
 
   waitForAllClientSSEClosed(): Promise<void> {
     this.logger.info('Waiting all SSE client closed ...')
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       const interval = setInterval((): void => {
         if (this.registeredSSEClientResponses.size === 0) {
           clearInterval(interval)

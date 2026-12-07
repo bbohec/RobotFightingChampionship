@@ -10,12 +10,12 @@ export interface SSEMessage {
 }
 
 export const gameEventToSseData = (gameEvent: GameEvent) =>
-  JSON.stringify(gameEvent, (key: string, value: unknown) =>
+  JSON.stringify(gameEvent, (_key: string, value: unknown) =>
     value instanceof Map ? { dataType: 'Map', value: Array.from(value.entries()) } : value,
   )
 
 export const sseDataToGameEvent = (body: string): GameEvent =>
-  JSON.parse(body, (key, value) =>
+  JSON.parse(body, (_key, value) =>
     typeof value === 'object' && value !== null
       ? value.dataType === 'Map'
         ? new Map(value.value)

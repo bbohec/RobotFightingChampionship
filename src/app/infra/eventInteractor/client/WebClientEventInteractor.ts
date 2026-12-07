@@ -35,7 +35,7 @@ export class WebClientEventInteractor implements ClientEventInteractor, SSEClien
 
   start(): Promise<void> {
     this.logger.info(`Starting ${this.constructor.name} ...`)
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       this.subscribeServerSentEvent()
       const interval = setInterval((): void => {
         if (this.sseRegistered) {
@@ -48,7 +48,7 @@ export class WebClientEventInteractor implements ClientEventInteractor, SSEClien
   }
 
   stop(): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       this.logger.info(`Stoping ${this.constructor.name} ${this.clientId} ...`)
       if (this.eventSource) {
         this.eventSource.close()
@@ -62,7 +62,10 @@ export class WebClientEventInteractor implements ClientEventInteractor, SSEClien
   }
 
   subscribeServerSentEvent(): void {
-    if (this.eventSource) return this.logger.warn('EventSource already configured.')
+    if (this.eventSource) {
+      this.logger.warn('EventSource already configured.')
+      return
+    }
     const sseUrl = `http://${this.serverFullyQualifiedDomainName}:${this.webServerPort}/serverGameEvents?clientId=${this.clientId}`
     this.logger.info(`subscribeServerSentEvent on url '${sseUrl}'.`)
     this.eventSource = new EventSource(sseUrl)
@@ -96,7 +99,7 @@ export class WebClientEventInteractor implements ClientEventInteractor, SSEClien
   }
 
   private messageEventDataToGameEvent(data: string): GameEvent {
-    const parsedGameEvent: GameEvent = JSON.parse(data, (key, value) =>
+    const parsedGameEvent: GameEvent = JSON.parse(data, (_key, value) =>
       typeof value === 'object' && value !== null
         ? value.dataType === 'Map'
           ? new Map(value.value)
@@ -132,14 +135,14 @@ export class WebClientEventInteractor implements ClientEventInteractor, SSEClien
 
   sendEventToServer(gameEvent: GameEvent): Promise<void> {
     const body = JSON.parse(
-      JSON.stringify(gameEvent, (key: string, value: unknown) =>
+      JSON.stringify(gameEvent, (_key: string, value: unknown) =>
         value instanceof Map ? { dataType: 'Map', value: Array.from(value.entries()) } : value,
       ),
     )
     const url = `http://${this.serverFullyQualifiedDomainName}:${this.webServerPort}${clientGameEventUrlPath}`
     return axios
       .post(url, body)
-      .then((response) => {
+      .then((_response) => {
         // this.logger.info(`Client Sent OK : ${response.status}`)
         return Promise.resolve()
       })

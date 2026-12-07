@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { before, describe, type Func, it } from 'mocha'
+import { before, describe, it } from 'mocha'
 import type { Dimension } from '../../core/ecs/components/Dimensional'
 import {
   makePhysical,
@@ -88,19 +88,17 @@ const testSuites: DrawingAdapterTestSuite[] = [
   },
 ]
 
-const resetAdapter =
-  (adapter: DrawingIntegration, defaultResolution: Dimension): Func =>
-  () => {
-    adapter.changeResolution(defaultResolution)
-    adapter.eraseAll()
-  }
+const resetAdapter = (adapter: DrawingIntegration, defaultResolution: Dimension) => {
+  adapter.changeResolution(defaultResolution)
+  adapter.eraseAll()
+}
 
 describe('Integration Test Suite - Drawing Adapters', () => {
   adapters.forEach((adapter) => {
     testSuites.forEach((testSuite, index) => {
       describe(`${adapter.constructor.name} - Test Suite  ${index + 1}`, () => {
         describe(`Show Entity on position ${JSON.stringify(testSuite.entityPhysicalComponent.position)} with a resolution of ${JSON.stringify(testSuite.defaultResolution)}`, () => {
-          before(resetAdapter(adapter, testSuite.defaultResolution))
+          before(() => resetAdapter(adapter, testSuite.defaultResolution))
           it('Given there is no entities drawn.', () => {
             expect(Array.from(adapter.retrieveDrawnEntities().values()).length).equal(0)
           })
@@ -122,8 +120,10 @@ describe('Integration Test Suite - Drawing Adapters', () => {
           })
         })
         describe('Hide Entity', () => {
-          before(resetAdapter(adapter, testSuite.defaultResolution))
-          before(() => adapter.refreshEntity(testSuite.entityPhysicalComponent))
+          before(() => {
+            resetAdapter(adapter, testSuite.defaultResolution)
+            adapter.refreshEntity(testSuite.entityPhysicalComponent)
+          })
           it('Given the entity is drawn.', () => {
             expect(
               adapter.retrieveDrawnEntities().get(testSuite.entityPhysicalComponent.entityId),
@@ -141,8 +141,11 @@ describe('Integration Test Suite - Drawing Adapters', () => {
           })
         })
         describe(`Change Resolution from ${JSON.stringify(testSuite.defaultResolution)} to ${JSON.stringify(testSuite.resizeResolution)}`, () => {
-          before(resetAdapter(adapter, testSuite.defaultResolution))
-          before(() => adapter.refreshEntity(testSuite.entityPhysicalComponent))
+          before(() => {
+            resetAdapter(adapter, testSuite.defaultResolution)
+            adapter.refreshEntity(testSuite.entityPhysicalComponent)
+          })
+
           it(`Given the entity absolute position is ${JSON.stringify(testSuite.expectedInitialAbsolutePosition)}.`, () => {
             expect(
               adapter.absolutePositionByEntityId(testSuite.entityPhysicalComponent.entityId),

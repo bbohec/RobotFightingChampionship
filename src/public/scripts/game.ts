@@ -15,11 +15,7 @@ import { shapeAssets } from './shapeAssets'
 const loadClient = (playerId: string): WebClientEventInteractor => {
   const productionClientEventBus = new ProductionEventBus(new ConsoleLogger('eventBus'))
   const pixiApplication = new Application()
-  const controllerAdapter = new PixijsControllerAdapter(
-    productionClientEventBus,
-    pixiApplication,
-    new ConsoleLogger('controllerAdapter'),
-  )
+  const controllerAdapter = new PixijsControllerAdapter(productionClientEventBus, pixiApplication)
   const productionClientDrawingAdapter = new PixijsDrawingAdapter(
     shapeAssets,
     new ConsoleLogger('drawingAdapter'),

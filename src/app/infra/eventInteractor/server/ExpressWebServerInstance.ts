@@ -1,5 +1,5 @@
+import type { Server } from 'node:http'
 import type { Express } from 'express'
-import type { Server } from 'http'
 import type { Logger } from '../../../core/port/Logger'
 import { serverListeningMessage } from './WebServerEventInteractor'
 
@@ -11,7 +11,7 @@ export class ExpressWebServerInstance {
   }
 
   start(): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, _reject) => {
       this.server = this.instance.listen(this.port)
       this.server.on('listening', () => {
         const address = this.server?.address()

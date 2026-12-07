@@ -5,23 +5,23 @@ export class ConsoleLogger implements Logger {
     this.loggerName = loggerName
   }
 
-  info(message?: any, ...optionalParams: any[]): void {
+  info(message?: unknown, ...optionalParams: unknown[]): void {
     console.log(`[${this.isoDate()}]`, '[INFO]', this.loggerName, message, ...optionalParams)
   }
 
-  warn(message?: any, ...optionalParams: any[]): void {
-    console.log(`[${this.isoDate()}]`, this.loggerName, message, ...optionalParams)
+  warn(message?: unknown, ...optionalParams: unknown[]): void {
+    console.log(`[${this.isoDate()}]`, '[WARN]', this.loggerName, message, ...optionalParams)
   }
 
-  debug(message?: any, ...optionalParams: any[]): void {
+  debug(message?: unknown, ...optionalParams: unknown[]): void {
     console.log(`[${this.isoDate()}]`, '[DEBUG]', this.loggerName, message, ...optionalParams)
   }
 
-  error(message?: any, ...optionalParams: any[]): void {
+  error(message?: unknown, ...optionalParams: unknown[]): void {
     console.log(`[${this.isoDate()}]`, '[ERROR]', this.loggerName, message, ...optionalParams)
   }
 
-  private isoDate(): any {
+  private isoDate(): string {
     return new Date(Date.now()).toISOString()
   }
 

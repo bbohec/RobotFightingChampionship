@@ -109,21 +109,24 @@ export const componentDetailedComparisonMessage = (
 expected >>\n\t${expectedComponents.map((component) => stringifyWithDetailledSetAndMap(sorted(component))).join('\n\t')}}
 actual >>>>\n\t${components.map((component) => stringifyWithDetailledSetAndMap(sorted(component))).join('\n\t')}\n`
 
-const sorted = (component: Component): any =>
+const sorted = (component: Component) =>
   Object.fromEntries(Object.entries(component).sort((a, b) => (a[0] > b[0] ? 1 : -1)))
 
-export const stringifyWithDetailledSetAndMap = (value: any): string =>
-  JSON.stringify(value, detailledStringifyForSetAndMap)
-export const detailledStringifyForSetAndMap = (_key: string, value: any): any =>
-  value instanceof Set
-    ? [...value.values()]
-    : value instanceof Map
-      ? mapToObjectLiteral(value)
-      : value
-export const mapToObjectLiteral = (value: Map<any, any>): Record<string, any> =>
-  Array.from(value).reduce((obj: Record<string, any>, [key, value]) => {
-    obj[key] = value
-    return obj
+export const stringifyWithDetailledSetAndMap = (value: unknown): string =>
+  JSON.stringify(value, (_key: string, value: unknown) =>
+    value instanceof Set
+      ? [...value.values()]
+      : value instanceof Map
+        ? mapToObjectLiteral(value)
+        : value,
+  )
+
+type AnyMap = Map<string, unknown>
+
+export const mapToObjectLiteral = (value: AnyMap): Record<string, unknown> =>
+  Array.from(value).reduce<Record<string, unknown>>((acc, [key, value]) => {
+    acc[key] = value
+    return acc
   }, {})
 
 export const cellMissingOnGrid = (position: Position, gridId: string): string =>
