@@ -3,10 +3,10 @@
   "version": "0.0.0",
   "description": "",
   "alias": {
-    "uuid": "./node_modules/uuid/dist/esm-browser/index.js"
+    "uuid": "./node_modules/uuid/dist/index.js"
   },
   "scripts": {
-    "build": "npm run clean:build && parcel build",
+    "build": "npm run clean:build && parcel build --no-autoinstall",
     "clean:build": "rimraf dist",
     "start": "node dist/main.js",
     "test": "mocha 'src/**/*.spec.ts'",
