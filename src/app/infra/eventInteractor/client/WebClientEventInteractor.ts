@@ -1,5 +1,4 @@
 import axios, { type AxiosError } from 'axios'
-import { EventSource } from 'undici'
 import type { EventBus } from '../../../core/port/EventBus'
 import type { ClientEventInteractor } from '../../../core/port/EventInteractor'
 import type { Logger } from '../../../core/port/Logger'

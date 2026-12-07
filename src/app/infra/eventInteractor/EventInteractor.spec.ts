@@ -1,6 +1,7 @@
 import { expect } from 'chai'
 import express from 'express'
 import { after, before, describe, it } from 'mocha'
+import { EventSource } from 'undici'
 import { EntityType } from '../../core/ecs/components/EntityReference'
 import type { GameEvent } from '../../core/type/GameEvent'
 import { detailedComparisonMessage } from '../../messages'
@@ -21,6 +22,10 @@ import {
 } from './test'
 
 describe('Integration Test Suite - Event Interactor', () => {
+  if (!globalThis.EventSource) {
+    ;(globalThis as unknown as { EventSource: typeof EventSource }).EventSource = EventSource
+  }
+
   const configuration = makeLog4jsDefaultConfiguration()
   const testSuites: EventIntegrationTestSuite[] = [
     {
