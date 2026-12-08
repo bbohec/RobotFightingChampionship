@@ -1,33 +1,53 @@
-import { configure, getLogger, Configuration, Logger as log4jsLogger } from 'log4js'
-import { Logger, LoggerName } from '../../core/port/Logger'
+import { type Appender, type Configuration, configure, getLogger } from 'log4js'
+import type { Logger, LoggerName } from '../../core/port/Logger'
 
-const configuration:Configuration = { appenders: {}, categories: {} }
-configuration.appenders.default = { type: 'console' }
-configuration.categories.default = { appenders: ['default'], level: 'debug' }
-configure(configuration)
+const logDir = 'logs'
+const appLog = 'app.log'
+const defaultLoggerName = 'default'
+const defaultAppender: Appender = {
+  type: 'file',
+  filename: `${logDir}/${appLog}`,
+  maxLogSize: '100M',
+}
+
+export const makeLog4jsDefaultConfiguration = (): Configuration => {
+  const configuration: Configuration = { appenders: {}, categories: {} }
+  configuration.appenders[defaultLoggerName] = defaultAppender
+  configuration.categories[defaultLoggerName] = { appenders: [defaultLoggerName], level: 'debug' }
+  configure(configuration)
+  return configuration
+}
+
 export class Log4jsLogger implements Logger {
-    constructor (loggerName:LoggerName) {
-        configuration.appenders[loggerName] = { type: 'console' }
-        configuration.categories[loggerName] = { appenders: [loggerName], level: 'debug' }
-        configure(configuration)
-        this.log4jsLogger = getLogger(loggerName)
+  constructor(
+    private loggerName: LoggerName,
+    configuration: Configuration,
+  ) {
+    configuration.appenders[this.loggerName] = {
+      type: 'file',
+      filename: `logs/${this.loggerName}.log`,
+      maxLogSize: '100M',
     }
-
-    info (message?: any, ...optionalParams: any[]): void {
-        this.log4jsLogger.info(message, ...optionalParams)
+    configuration.categories[this.loggerName] = {
+      appenders: [this.loggerName, defaultLoggerName],
+      level: 'debug',
     }
+    configure(configuration)
+  }
 
-    warn (message?: any, ...optionalParams: any[]): void {
-        this.log4jsLogger.warn(message, ...optionalParams)
-    }
+  info(message?: unknown, ...optionalParams: unknown[]): void {
+    getLogger(this.loggerName).info(message, ...optionalParams)
+  }
 
-    debug (message?: any, ...optionalParams: any[]): void {
-        this.log4jsLogger.debug(message, ...optionalParams)
-    }
+  warn(message?: unknown, ...optionalParams: unknown[]): void {
+    getLogger(this.loggerName).warn(message, ...optionalParams)
+  }
 
-    error (message?: any, ...optionalParams: any[]): void {
-        this.log4jsLogger.error(message, ...optionalParams)
-    }
+  debug(message?: unknown, ...optionalParams: unknown[]): void {
+    getLogger(this.loggerName).debug(message, ...optionalParams)
+  }
 
-    private readonly log4jsLogger:log4jsLogger
+  error(message?: unknown, ...optionalParams: unknown[]): void {
+    getLogger(this.loggerName).error(message, ...optionalParams)
+  }
 }

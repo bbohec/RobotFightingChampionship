@@ -1,28 +1,25 @@
 import * as Winston from 'winston'
-import { Logger } from '../../core/port/Logger'
+import type { Logger } from '../../core/port/Logger'
 
 export class WinstonLogger implements Logger {
-    info (message?: any, ...optionalParams: any[]): void {
-        this.winstonLogger.info(message, ...optionalParams)
-    }
+  info(message?: unknown, ...optionalParams: unknown[]): void {
+    this.winstonLogger.info(String(message), ...optionalParams)
+  }
 
-    warn (message?: any, ...optionalParams: any[]): void {
-        this.winstonLogger.warn(message, ...optionalParams)
-    }
+  warn(message?: unknown, ...optionalParams: unknown[]): void {
+    this.winstonLogger.warn(String(message), ...optionalParams)
+  }
 
-    debug (message?: any, ...optionalParams: any[]): void {
-        this.winstonLogger.debug(message, ...optionalParams)
-    }
+  debug(message?: unknown, ...optionalParams: unknown[]): void {
+    this.winstonLogger.debug(String(message), ...optionalParams)
+  }
 
-    error (message?: any, ...optionalParams: any[]): void {
-        this.winstonLogger.error(message, ...optionalParams)
-    }
+  error(message?: unknown, ...optionalParams: unknown[]): void {
+    this.winstonLogger.error(String(message), ...optionalParams)
+  }
 
-    private winstonLogger = Winston.createLogger({
-        format: Winston.format.combine(
-            Winston.format.timestamp(),
-            Winston.format.simple()
-        ),
-        transports: [new Winston.transports.Console()]
-    })
+  private winstonLogger = Winston.createLogger({
+    format: Winston.format.combine(Winston.format.timestamp(), Winston.format.simple()),
+    transports: [new Winston.transports.Console()],
+  })
 }
