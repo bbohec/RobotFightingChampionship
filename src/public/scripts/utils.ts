@@ -4,30 +4,43 @@ import { ShapeType } from '../../app/core/type/ShapeType'
 import type { PixijsDrawingAdapter } from '../../app/infra/drawing/PixijsDrawingAdapter'
 import { EntityIds } from '../../app/test/entityIds'
 
-export function makeHorizontalWall(startingX: number, endingX: number, positionY: number) {
+export function makeHorizontalWall({
+  startingX,
+  endingX,
+  positionY,
+}: {
+  startingX: number
+  endingX: number
+  positionY: number
+}) {
   const physicals: Physical[] = []
   for (let x = startingX; x <= endingX; x++)
     physicals.push(makePhysical(uuid(), position(x, positionY), ShapeType.cell, true))
   return physicals
 }
 
-export function makeVerticalWall(startingY: number, endingY: number, positionX: number) {
+export function makeVerticalWall({
+  startingY,
+  endingY,
+  positionX,
+}: {
+  startingY: number
+  endingY: number
+  positionX: number
+}) {
   const physicals: Physical[] = []
   for (let y = startingY; y <= endingY; y++)
     physicals.push(makePhysical(uuid(), position(positionX, y), ShapeType.cell, true))
   return physicals
 }
 
-export const drawFixedEntities = (pixijsAdapter: PixijsDrawingAdapter): Promise<void> => {
-  return Promise.all(
+export const drawFixedEntities = (pixijsAdapter: PixijsDrawingAdapter): Promise<void> =>
+  Promise.all(
     [
-      makePhysical(EntityIds.playerBRobot, position(115, 15), ShapeType.robot, true),
+      makePhysical(EntityIds.playerBRobot, position(8, 8), ShapeType.robot, true),
       makePhysical(EntityIds.playerBTower, position(5, 5), ShapeType.tower, true),
     ].map((physical) => pixijsAdapter.refreshEntity(physical)),
-  )
-    .then(() => Promise.resolve())
-    .catch((error) => Promise.reject(error))
-}
+  ).then(() => Promise.resolve())
 
 export const drawMovingEntityPhysicals = (staringX: number, targetX: number) => {
   const physicals: Physical[] = []
@@ -36,17 +49,26 @@ export const drawMovingEntityPhysicals = (staringX: number, targetX: number) => 
   return physicals
 }
 
-export const drawWalls = (pixijsAdapter: PixijsDrawingAdapter): Promise<void> => {
-  return Promise.all([
-    ...makeHorizontalWall(0, 99, 0).map((physical) => pixijsAdapter.refreshEntity(physical)),
-    ...makeHorizontalWall(0, 99, 119).map((physical) => pixijsAdapter.refreshEntity(physical)),
-    ...makeVerticalWall(1, 118, 0).map((physical) => pixijsAdapter.refreshEntity(physical)),
-    ...makeVerticalWall(1, 119, 99).map((physical) => pixijsAdapter.refreshEntity(physical)),
-  ])
-    .then(() => Promise.resolve())
-    .catch((error) => Promise.reject(error))
-}
-// const erase = (pixijsAdapter:PixijsDrawingAdapter, interval:NodeJS.Timeout, physical: Physical) => pixijsAdapter.refreshEntity(physical).then(() => clearInterval(interval))
+const startX = 0
+const endX = 15
+const startY = 0
+const endY = 30
+export const drawWalls = (pixijsAdapter: PixijsDrawingAdapter): Promise<void> =>
+  Promise.all([
+    ...makeHorizontalWall({ startingX: startX, endingX: endX, positionY: startY }).map((physical) =>
+      pixijsAdapter.refreshEntity(physical),
+    ),
+    ...makeHorizontalWall({ startingX: startX, endingX: endX, positionY: endY }).map((physical) =>
+      pixijsAdapter.refreshEntity(physical),
+    ),
+    ...makeVerticalWall({ startingY: startY + 1, endingY: endY - 1, positionX: startX }).map(
+      (physical) => pixijsAdapter.refreshEntity(physical),
+    ),
+    ...makeVerticalWall({ startingY: startY + 1, endingY: endY - 1, positionX: endX }).map(
+      (physical) => pixijsAdapter.refreshEntity(physical),
+    ),
+  ]).then(() => Promise.resolve())
+
 const draw = (pixijsAdapter: PixijsDrawingAdapter, physical: Physical) =>
   pixijsAdapter.refreshEntity(physical)
 export const drawOrErase = (

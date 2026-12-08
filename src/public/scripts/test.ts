@@ -30,8 +30,8 @@ pixijsDrawingAdapter
     drawingAdapterLogger.info(
       pixijsDrawingAdapter.retrieveDrawnEntities().get(EntityIds.playerBRobot),
     )
-    // return setTimeout(() => pixijsAdapter.eraseAll(), waitingTimeSeconds * 1000)
   })
+  .then(() => setTimeout(() => pixijsDrawingAdapter.eraseAll(), waitingTimeSeconds * 10_000))
   .catch((error) => {
     throw error
   })
