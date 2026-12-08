@@ -1,3 +1,4 @@
+import path from 'node:path'
 import express from 'express'
 import type { Configuration } from 'log4js'
 import { ServerGameSystem } from './app/core/ecs/systems/ServerGameSystem'
@@ -40,7 +41,11 @@ const expressIntance = new ExpressWebServerInstance(
   Number(process.env.PORT || defaultHTTPWebServerPort),
   new Log4jsLogger('expressInstance', configuration),
 )
-expressIntance.instance.use(express.static('dist/public'))
+const publicDir = path.resolve(process.cwd(), 'dist/public')
+
+expressIntance.instance.use(express.static(publicDir))
+expressIntance.instance.get('/', (_req, res) => res.sendFile(path.join(publicDir, 'index.html')))
+
 const eventBus = loadProductionServer(expressIntance, productionSSERetryInterval, configuration)
 eventBus
   .send(createServerGameEvent)

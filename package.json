@@ -16,17 +16,9 @@
     "lint:fix": "biome check --write src"
   },
   "targets": {
-    "frontend-test": {
+    "frontend": {
       "context": "browser",
-      "source": "src/public/html/test.html",
-      "distDir": "dist/public",
-      "sourceMap": true,
-      "optimize": false,
-      "scopeHoist": false
-    },
-    "frontend-production": {
-      "context": "browser",
-      "source": "src/public/html/game.html",
+      "source": "src/public/html/index.html",
       "distDir": "dist/public",
       "sourceMap": true,
       "optimize": false,
